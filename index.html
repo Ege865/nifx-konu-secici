@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0d0f">
+<title>NİFX Konu Seçici</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="NİFX etkinliği için sunum ve yazılı konularından rastgele seçim.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one working screen. Header, then mode + scope controls, then the stage (drawn topic) beside a rail (timer + drawn list). Rail stacks under the stage on narrow screens. Dark only, by choice. */
+:root {
+  --bg: #0c0d0f;
+  --surface: #141518;
+  --raise: #1c1e22;
+  --line: #2a2d33;
+  --fg: #ebe9e3;
+  --muted: #8e9199;
+  --accent: #e2c46e;
+  --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r: 8px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 15px/1.55 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+.page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-block: 20px 28px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 100vh;
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Header */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.mark {
+  font: 600 28px/1 var(--display);
+  letter-spacing: 0.04em;
+}
+.brand-sub {
+  color: var(--muted);
+  font-size: 14px;
+  padding-left: 14px;
+  border-left: 1px solid var(--line);
+}
+.top-right { display: flex; align-items: center; gap: 12px; }
+.remain {
+  font: 400 13px/1 var(--mono);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Buttons */
+.btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--r);
+  padding: 9px 14px;
+  min-height: 40px;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, transform .08s ease, color .15s ease;
+}
+.btn:hover { background: var(--raise); border-color: #3a3e46; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .4; cursor: default; transform: none; }
+.btn.primary {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+  font-weight: 600;
+  padding: 12px 26px;
+  min-height: 48px;
+  font-size: 16px;
+}
+.btn.primary:hover { background: #ffffff; border-color: #ffffff; }
+.btn.small { min-height: 34px; padding: 6px 12px; font-size: 13px; }
+
+/* Controls */
+.controls { display: flex; flex-direction: column; gap: 14px; }
+.seg {
+  display: inline-flex;
+  align-self: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 3px;
+  gap: 2px;
+  max-width: 100%;
+}
+.seg button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 8px 16px;
+  min-height: 38px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color .15s ease, color .15s ease;
+}
+.seg button:hover { color: var(--fg); }
+.seg button[aria-pressed="true"] { background: var(--raise); color: var(--fg); }
+.seg .count { font: 400 12px var(--mono); color: var(--muted); margin-left: 6px; }
+
+.scope { display: flex; gap: 12px; align-items: flex-start; }
+.scope-label {
+  flex: none;
+  width: 72px;
+  padding-top: 8px;
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.chip {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 6px 13px;
+  min-height: 34px;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+}
+.chip:hover { color: var(--fg); border-color: #3d414a; }
+.chip[aria-pressed="true"] { color: var(--bg); background: var(--fg); border-color: var(--fg); }
+
+/* Main */
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 20px;
+  flex: 1;
+  align-items: stretch;
+}
+.stage {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(22px, 4vw, 48px);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-height: 420px;
+  min-width: 0;
+}
+.stage-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: .02em;
+}
+.stage-meta .num { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--accent); }
+.topic {
+  margin: auto 0;
+  font: 500 clamp(30px, 4.6vw, 58px)/1.08 var(--display);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  max-width: 20ch;
+  overflow-wrap: break-word;
+}
+.topic.idle { color: var(--muted); }
+.topic.rolling { color: #6f727a; }
+.topic.settle { animation: settle .28s ease-out; }
+@keyframes settle { from { opacity: .3; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.guide { margin: 0; color: var(--muted); max-width: 62ch; font-size: 15px; }
+.guide ol { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 4px; }
+.guide li { display: inline-flex; align-items: center; gap: 4px; }
+.guide li + li::before { content: "→"; color: #565a62; margin: 0 4px 0 2px; }
+.guide .tag {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 12px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--fg);
+}
+.sources { display: flex; flex-direction: column; gap: 8px; }
+.sources-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sources-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.src {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg);
+  color: var(--fg);
+  text-decoration: none;
+  font-size: 14px;
+  line-height: 1.35;
+  transition: border-color .15s ease, background-color .15s ease, transform .08s ease;
+}
+.src:hover { border-color: #3d414a; background: var(--raise); }
+.src:active { transform: translateY(1px); }
+.src-site { color: var(--muted); font-size: 12.5px; flex: none; }
+.src-title { min-width: 0; overflow-wrap: anywhere; }
+.src-arrow { color: var(--muted); flex: none; transition: transform .15s ease; }
+.src:hover .src-arrow { transform: translate(2px, -2px); color: var(--fg); }
+.stage-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.check { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; cursor: pointer; min-height: 40px; }
+.check input { width: 16px; height: 16px; accent-color: var(--fg); margin: 0; }
+.hint { color: #6a6d75; font-size: 13px; margin-left: auto; }
+.hint kbd {
+  font: 400 12px var(--mono);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 1px 6px;
+  color: var(--muted);
+}
+
+/* Rail */
+.rail { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+}
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.panel h2 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.timer-state { font-size: 13px; color: var(--muted); }
+.timer-state.done { color: var(--accent); }
+.timer-display {
+  font: 400 56px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.timer-display.done { color: var(--accent); }
+.bar { height: 3px; background: var(--raise); border-radius: 2px; margin: 14px 0 16px; overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; background: var(--fg); transition: width .25s linear; }
+.timer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.history-panel { flex: 1; display: flex; flex-direction: column; min-height: 220px; }
+.history { list-style: none; margin: 0; padding: 0; overflow-y: auto; max-height: 360px; display: flex; flex-direction: column; }
+.history li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 2px 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.history li:first-child { border-top: 0; padding-top: 2px; }
+.h-num { font: 400 12px/1.7 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.h-text { line-height: 1.4; }
+.h-cat { grid-column: 2; font-size: 12px; color: var(--muted); }
+.empty { color: #6a6d75; font-size: 14px; margin: 0; }
+
+.foot {
+  color: #6a6d75;
+  font-size: 12.5px;
+  line-height: 1.6;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  justify-content: space-between;
+}
+.foot p { margin: 0; max-width: 80ch; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 960px) {
+  .main { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .page { padding-block: 14px 22px; gap: 16px; }
+  .rail { grid-template-columns: minmax(0, 1fr); }
+  .scope { flex-direction: column; gap: 6px; }
+  .scope-label { padding-top: 0; width: auto; }
+  .seg { align-self: stretch; }
+  .seg button { flex: 1; padding: 8px 10px; }
+  .stage { min-height: 360px; }
+  .stage-actions .btn.primary { width: 100%; }
+  .hint { display: none; }
+  .timer-display { font-size: 48px; }
+  .mark { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div class="brand">
+      <span class="mark">NİFX</span>
+      <span class="brand-sub">Konu Seçici</span>
+    </div>
+    <div class="top-right">
+      <span id="remain" class="remain"></span>
+      <button id="fsBtn" class="btn small" type="button">Tam ekran</button>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Konu türü">
+      <button type="button" data-mode="sunum" aria-pressed="true">Sunum konuları<span class="count">100</span></button>
+      <button type="button" data-mode="yazili" aria-pressed="false">Yazılı konuları<span class="count">33</span></button>
+    </div>
+    <div class="scope">
+      <span id="scopeLabel" class="scope-label">Kategori</span>
+      <div id="chips" class="chips" role="group" aria-labelledby="scopeLabel"></div>
+    </div>
+  </div>
+
+  <main class="main">
+    <section class="stage" aria-label="Seçilen konu">
+      <div class="stage-meta">
+        <span id="metaLabel">100 konu · 10 kategori</span>
+        <span id="metaNum" class="num"></span>
+      </div>
+      <p id="topic" class="topic idle">Konu çekmeye hazır.</p>
+      <div id="guide" class="guide"></div>
+      <div id="sources" class="sources" hidden></div>
+      <div class="stage-actions">
+        <button id="drawBtn" class="btn primary" type="button">Konu çek</button>
+        <label class="check"><input id="norepeat" type="checkbox" checked> Çekilen konular tekrar gelmesin</label>
+        <span class="hint">Kısayol: <kbd>Boşluk</kbd></span>
+      </div>
+      <p id="live" class="sr" aria-live="polite"></p>
+    </section>
+
+    <aside class="rail">
+      <section class="panel" aria-label="Süre">
+        <div class="panel-head">
+          <h2>Süre</h2>
+          <span id="timerState" class="timer-state">Başlatılmadı</span>
+        </div>
+        <div id="timerDisplay" class="timer-display">3:00</div>
+        <div class="bar"><span id="timerBar"></span></div>
+        <div class="timer-actions">
+          <button class="btn" type="button" data-min="3">Araştırma · 3 dk</button>
+          <button class="btn" type="button" data-min="6">Sunum · 6 dk</button>
+          <button id="timerToggle" class="btn" type="button" disabled>Duraklat</button>
+          <button id="timerReset" class="btn" type="button" disabled>Sıfırla</button>
+        </div>
+      </section>
+
+      <section class="panel history-panel" aria-label="Çekilen konular">
+        <div class="panel-head">
+          <h2>Çekilenler <span id="histCount" class="remain"></span></h2>
+          <button id="clearBtn" class="btn small" type="button">Listeyi temizle</button>
+        </div>
+        <ol id="history" class="history"></ol>
+        <p id="histEmpty" class="empty">Henüz konu çekilmedi.</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <p>Yazılı konuları MEB konu-soru dağılım tablolarına göre hazırlandı (10. sınıf, 2026-2027, 1. dönem 1. yazılı). Kesin kapsamı ders öğretmeni belirler. Türk Dili ve Edebiyatı 1. yazılısı ülke genelinde ortak sınav olduğu için listede yok.</p>
+    <p>Kaynak bağlantıları Vikipedi maddelerine ve Britannica aramasına gider.</p>
+    <p>NİFX</p>
+  </footer>
+</div>
+
+<script>
+const SUNUM = [
+  ["Bilim ve Teknoloji", [
+    "Yapay zekâ öğretmenlerin yerini alabilir mi?",
+    "Kuantum bilgisayarlar neden bu kadar konuşuluyor?",
+    "CRISPR gen düzenleme teknolojisi: Umut mu, tehlike mi?",
+    "İnsanlı Mars yolculuğu gerçekçi mi?",
+    "Elektrikli otomobiller gerçekten çevreci mi?",
+    "Sosyal medya algoritmaları nasıl çalışır?",
+    "Siber güvenlik: Şifrelerimiz ne kadar güvende?",
+    "3D yazıcılarla organ üretimi",
+    "Nükleer füzyon: Sınırsız temiz enerji hayali",
+    "Deepfake teknolojisi ve gerçeği ayırt etmek"
+  ]],
+  ["Çevre ve İklim", [
+    "İklim değişikliği Türkiye'yi nasıl etkiliyor?",
+    "Mikroplastikler: Görünmeyen tehlike",
+    "Türkiye'deki kuraklık ve su krizi",
+    "Arıların yok olması neden önemli?",
+    "Hızlı moda (fast fashion) ve çevre",
+    "Yenilenebilir enerji: Güneş mi, rüzgâr mı?",
+    "Orman yangınlarının nedenleri ve önlenmesi",
+    "Marmara Denizi'ndeki müsilaj sorunu",
+    "Gıda israfı: Dünyada üretilen yemeğin üçte biri çöpe gidiyor",
+    "Karbon ayak izi nedir, nasıl azaltılır?"
+  ]],
+  ["Tarih", [
+    "Çanakkale Savaşı'nın dünya tarihindeki önemi",
+    "İpek Yolu'nun medeniyetlere etkisi",
+    "Göbeklitepe tarih anlayışımızı nasıl değiştirdi?",
+    "Matbaanın icadı ve Osmanlı'ya geç gelişi",
+    "Soğuk Savaş ve uzay yarışı",
+    "Berlin Duvarı'nın yıkılışı",
+    "Lale Devri: Bir dönemin kültürü",
+    "Sanayi Devrimi gündelik hayatı nasıl değiştirdi?",
+    "Harf Devrimi ve okuma yazma oranına etkisi",
+    "Antik Roma'nın çöküşünden çıkarılacak dersler"
+  ]],
+  ["Toplum ve Sosyoloji", [
+    "Beyin göçü: Gençler neden yurt dışına gidiyor?",
+    "Akıllı telefon bağımlılığı",
+    "Kuşaklar arası fark: Z kuşağı ve Alfa kuşağı",
+    "Siber zorbalık ve çözüm yolları",
+    "Kentleşme ve köylerin boşalması",
+    "Sosyal medya fenomenliği bir meslek mi?",
+    "Yaşlanan nüfus ve geleceğin toplumu",
+    "Dezenformasyon ve yalan haberle mücadele",
+    "Gönüllülük ve sivil toplumun önemi",
+    "Uzaktan çalışma iş hayatının geleceği mi?"
+  ]],
+  ["Ekonomi ve Girişimcilik", [
+    "Enflasyon nedir, cebimizi nasıl etkiler?",
+    "Kripto paralar: Para mı, spekülasyon mu?",
+    "Türkiye'den çıkan unicorn girişimler",
+    "Gençler için finansal okuryazarlık",
+    "Paylaşım ekonomisi (Uber, Airbnb vb.)",
+    "Otomasyon hangi meslekleri yok edecek?",
+    "Marka değeri nasıl oluşur?",
+    "Tüketim kültürü ve reklamın gücü",
+    "Asgari ücret tartışmaları",
+    "Küresel tedarik zincirleri ve kırılganlıkları"
+  ]],
+  ["Sağlık ve Psikoloji", [
+    "Uykunun öğrenme üzerindeki etkisi",
+    "Antibiyotik direnci: Sessiz salgın",
+    "Ergenlikte ruh sağlığı",
+    "Ekran süresinin beyne etkisi",
+    "Aşıların tarihi ve önemi",
+    "Enerji içecekleri gençler için zararlı mı?",
+    "Dopamin ve anlık haz kültürü",
+    "Spor ve akademik başarı arasındaki ilişki",
+    "Plasebo etkisi: Zihnin gücü",
+    "Stresle başa çıkma yöntemleri"
+  ]],
+  ["Edebiyat, Sanat ve Kültür", [
+    "Yapay zekânın ürettiği sanat, sanat mıdır?",
+    "Yunus Emre'nin günümüze mesajı",
+    "Distopik romanlar neden bu kadar popüler?",
+    "Mimar Sinan'ın mühendislik dehası",
+    "Türk dizilerinin dünyadaki başarısı ve kültürel etkisi",
+    "Kütüphanelerin dijital çağdaki yeri",
+    "Grafiti: Vandalizm mi, sanat mı?",
+    "Unutulmaya yüz tutmuş geleneksel el sanatları",
+    "Müzik zevkimizi ne belirler?",
+    "Telif hakları ve dijital korsanlık"
+  ]],
+  ["Etik ve Felsefe", [
+    "Sürücüsüz araçlar kaza anında kimi korumalı?",
+    "Hayvan deneyleri etik mi?",
+    "Mutluluk ölçülebilir mi?",
+    "Özgür irade gerçekten var mı?",
+    "Kişisel veriler ve mahremiyet hakkı",
+    "İfade özgürlüğünün sınırları nerede?",
+    "Başarı nedir? Toplumun dayattığı tanımlar",
+    "Teknoloji bizi daha mı yalnız yapıyor?",
+    "Doğru söylemek her zaman iyi midir?",
+    "Gelecek nesillere karşı sorumluluklarımız"
+  ]],
+  ["Eğitim ve Gelecek", [
+    "Sınav sistemi yeteneği ölçer mi?",
+    "Ödev gerekli mi?",
+    "Okullarda kodlama dersi zorunlu olmalı mı?",
+    "Gelecekte en çok aranacak meslekler",
+    "Finlandiya eğitim modeli",
+    "Okulda telefon yasağı doğru mu?",
+    "İki dil bilmenin beyne faydaları",
+    "Üniversite herkes için gerekli mi?",
+    "Eleştirel düşünme nasıl geliştirilir?",
+    "Oyun tabanlı öğrenme"
+  ]],
+  ["Dünya ve Güncel Meseleler", [
+    "Uzay çöpü sorunu",
+    "Türkiye'nin deprem gerçeği ve kentsel dönüşüm",
+    "Su savaşları: Geleceğin çatışma nedeni mi?",
+    "Göç ve mülteci meselesi",
+    "Olimpiyatların ekonomik ve sosyal etkisi",
+    "Megakentlerin sorunları: İstanbul örneği",
+    "Yapay zekâ ve seçimler: Demokrasiye tehdit mi?",
+    "Dünya nüfusu 8 milyarı aştı: Sonra ne olacak?",
+    "Birleşmiş Milletler hâlâ etkili mi?",
+    "Akıllı şehirler: Geleceğin yaşam alanları"
+  ]]
+];
+
+const YAZILI = [
+  ["Matematik", [
+    "Dik üçgende trigonometrik oranlar ve özdeşlikler",
+    "Üçgenin yardımcı elemanları",
+    "Üçgende alan",
+    "Sinüs ve kosinüs teoremleri",
+    "İki kategorik değişkenli veri (yalnızca Senaryo 1, 2 ve 3'te)"
+  ]],
+  ["Fizik", [
+    "Yatay doğrultuda sabit hızlı hareket",
+    "İvme ve hız değişimi arasındaki ilişki",
+    "Sabit ivmeli hareketin grafikleri"
+  ]],
+  ["Kimya", [
+    "Kimyasal değişimin kanıtları",
+    "Kimyasal tepkimelerin oluşumu",
+    "Tepkime türleri",
+    "Mol kavramı",
+    "Saf maddelerin ölçülebilir özellikleri arasındaki ilişkiler"
+  ]],
+  ["Biyoloji", [
+    "ATP'nin yapısı ve enerji aktarımındaki rolü",
+    "Fotosentezde kullanılan ve üretilen maddeler",
+    "Hücre içi ve hücre dışı sindirim, sindirim yapıları"
+  ]],
+  ["Tarih", [
+    "1040-1299 arasındaki önemli askerî mücadeleler",
+    "Türklerde devlet ve ordu teşkilatı",
+    "Sosyoekonomik hayat, yerleşme ve şehirleşme"
+  ]],
+  ["Coğrafya", [
+    "Coğrafi bakış ve temel kavramlar",
+    "CBS ve uzaktan algılamanın kullanım alanları",
+    "Mekânsal verilerin haritaya aktarılması",
+    "Tektonik süreçler",
+    "İklim ve kayaç yapısının aşınma ve çözünmeye etkisi",
+    "Aşınım ve birikimle oluşan yeryüzü şekilleri"
+  ]],
+  ["İngilizce", [
+    "Revision 1 ve Revision 2 (9. sınıf tekrarı)",
+    "School Life & Education: okuma, kelime, dil bilgisi ve yazma"
+  ]],
+  ["Din Kültürü", [
+    "İslam'da bilgi ve bilginin kaynakları",
+    "Allah-âlem ilişkisi",
+    "İsra Suresi 36. ve Mülk Suresi 23. ayetler",
+    "Allah'ın varlığının delilleri (Senaryo 4'te yok)"
+  ]],
+  ["Felsefe", [
+    "Felsefenin doğası",
+    "Felsefe, mantık ve argümantasyon: temel kavramlar"
+  ]]
+];
+
+const YAZILI_SUB = {
+  "Fizik": "Kuvvet ve Hareket",
+  "Kimya": "Kimyasal Tepkimeler",
+  "Tarih": "Türkistan'dan Türkiye'ye, 1040-1299",
+  "Din Kültürü": "Din Kültürü ve Ahlak Bilgisi"
+};
+
+/* Kaynaklar: [Vikipedi dili, madde adı, Britannica arama sözcüğü]. Vikipedi maddeleri 1 Ara 2026 tarihinde var olduğu kontrol edildi. */
+const SRC = [
+  ["tr","Eğitimde yapay zekâ","artificial intelligence"], ["tr","Kuantum hesaplama","quantum computing"], ["tr","CRISPR","CRISPR"], ["tr","Mars'ın araştırılması","Mars exploration"],
+  ["tr","Elektrikli otomobil","electric automobile"], ["tr","Öneri sistemi","social media"], ["tr","Bilgisayar güvenliği","computer security"], ["tr","Üç boyutlu baskı","bioprinting"],
+  ["tr","Nükleer füzyon","nuclear fusion"], ["tr","Deepfake","deepfake"], ["tr","Türkiye'de iklim değişikliği","climate change"], ["tr","Mikroplastikler","microplastics"],
+  ["tr","Türkiye'de kuraklık","drought"], ["tr","Bal arısı","colony collapse disorder"], ["tr","Hızlı moda","fast fashion"], ["tr","Yenilenebilir enerji","renewable energy"],
+  ["tr","Orman yangını","wildfire"], ["tr","Müsilaj","Sea of Marmara"], ["en","Food loss and waste","food waste"], ["tr","Karbon ayak izi","carbon footprint"],
+  ["tr","Çanakkale Savaşı","Gallipoli Campaign"], ["tr","İpek Yolu","Silk Road"], ["tr","Göbeklitepe","Gobekli Tepe"], ["tr","İbrahim Müteferrika","printing press"],
+  ["tr","Uzay Yarışı","Space Race"], ["tr","Berlin Duvarı","Berlin Wall"], ["tr","Lale Devri","Tulip Period"], ["tr","Sanayi Devrimi","Industrial Revolution"],
+  ["tr","Harf Devrimi","Turkish alphabet reform"], ["tr","Batı Roma İmparatorluğu'nun çöküşü","fall of Rome"], ["tr","Beyin göçü","brain drain"], ["tr","İnternet bağımlılığı","smartphone addiction"],
+  ["tr","Z Kuşağı","Generation Z"], ["tr","Siber zorbalık","cyberbullying"], ["tr","Kentleşme","urbanization"], ["tr","Influencer","influencer"],
+  ["en","Population ageing","population aging"], ["tr","Dezenformasyon","disinformation"], ["tr","Gönüllü","volunteerism"], ["tr","Uzaktan çalışma","telecommuting"],
+  ["tr","Enflasyon","inflation"], ["tr","Kripto para","cryptocurrency"], ["tr","Unicorn girişim","startup company"], ["tr","Finansal okuryazarlık","financial literacy"],
+  ["tr","Paylaşım ekonomisi","sharing economy"], ["tr","Otomasyon","automation"], ["tr","Marka","brand"], ["tr","Tüketim toplumu","consumerism"],
+  ["tr","Asgari ücret","minimum wage"], ["tr","Tedarik zinciri","supply chain"], ["tr","Uyku","sleep"], ["tr","Antibiyotik direnci","antibiotic resistance"],
+  ["tr","Ergenlik dönemi","adolescence"], ["tr","Ekran süresi","screen time"], ["tr","Aşı","vaccine"], ["tr","Enerji içeceği","energy drink"],
+  ["tr","Dopamin","dopamine"], ["tr","Antrenman","exercise"], ["tr","Plasebo etkisi","placebo"], ["tr","Stres yönetimi","stress"],
+  ["tr","Yapay zekâ sanatı","artificial intelligence art"], ["tr","Yunus Emre","Yunus Emre"], ["tr","Distopya","dystopia"], ["tr","Mimar Sinan","Sinan"],
+  ["tr","Türk dizileri","Turkish television drama"], ["tr","Dijitalleştirme","library"], ["tr","Grafiti","graffiti"], ["tr","El sanatları","handicraft"],
+  ["tr","Müzik","music psychology"], ["tr","Telif hakkı ihlali","copyright"], ["tr","Tramvay problemi","trolley problem"], ["tr","Hayvan deneyleri","animal testing"],
+  ["tr","Mutluluk","happiness"], ["tr","Özgür irade","free will"], ["tr","Gizlilik","privacy"], ["tr","İfade özgürlüğü","freedom of speech"],
+  ["tr","Sosyal norm","success"], ["tr","Yalnızlık","loneliness"], ["tr","Dürüstlük","honesty"], ["tr","Sürdürülebilirlik","sustainability"],
+  ["tr","Standart test","standardized test"], ["tr","Ödev","homework"], ["tr","Programlama","computer programming"], ["tr","Meslek","occupation"],
+  ["tr","Finlandiya'da eğitim","education in Finland"], ["tr","Cep telefonu","mobile phone"], ["tr","İkidillilik","bilingualism"], ["tr","Yükseköğretim","higher education"],
+  ["tr","Eleştirel düşünme","critical thinking"], ["tr","Oyunlaştırma","gamification"], ["en","Space debris","space debris"], ["tr","Türkiye'deki depremler listesi","earthquake"],
+  ["tr","Su kıtlığı","water scarcity"], ["tr","Mülteci","refugee"], ["tr","Olimpiyat Oyunları","Olympic Games"], ["tr","Megakent","megacity"],
+  ["tr","Yapay zekâ etiği","artificial intelligence"], ["tr","Dünya nüfusu","world population"], ["tr","Birleşmiş Milletler","United Nations"], ["tr","Akıllı şehir","smart city"],
+  ["tr","Trigonometrik fonksiyonlar","trigonometry"], ["tr","Kenarortay","triangle"], ["tr","Üçgen","triangle"], ["tr","Sinüs teoremi","law of sines"],
+  ["en","Contingency table","contingency table"], ["tr","Hız","velocity"], ["tr","İvme","acceleration"], ["tr","İvme","kinematics"],
+  ["tr","Kimyasal değişim","chemical reaction"], ["tr","Kimyasal reaksiyon","chemical reaction"], ["tr","Kimyasal reaksiyon","chemical reaction"], ["tr","Mol","mole chemistry"],
+  ["tr","Kimyasal madde","physical property"], ["tr","Adenozin trifosfat","adenosine triphosphate"], ["tr","Fotosentez","photosynthesis"], ["tr","Sindirim","digestion"],
+  ["tr","Büyük Selçuklu İmparatorluğu","Seljuq"], ["tr","İkta","Seljuq"], ["tr","Anadolu Selçuklu Devleti","Sultanate of Rum"], ["tr","Coğrafya","geography"],
+  ["tr","Coğrafi bilgi sistemi","geographic information system"], ["tr","Kartografya","cartography"], ["tr","Levha tektoniği","plate tectonics"], ["tr","Ayrışma (jeoloji)","weathering"],
+  ["tr","Yeryüzü şekli","landform"], ["tr","İngilizce","English language"], ["tr","Eğitim","education"], ["tr","Bilim","epistemology"],
+  ["tr","Tevhid","Allah"], ["tr","İsra Suresi","Quran"], ["tr","Tanrının varlığı","existence of God"], ["tr","Felsefe","philosophy"],
+  ["tr","Mantık","logic"]
+];
+
+const DATA = { sunum: [], yazili: [] };
+let n = 0;
+SUNUM.forEach(([cat, list], g) => list.forEach(text => {
+  n++;
+  DATA.sunum.push({ id: "s" + n, num: n, text, group: g, label: cat });
+}));
+YAZILI.forEach(([ders, list], g) => list.forEach((text, i) => {
+  DATA.yazili.push({ id: "y" + g + "-" + i, num: i + 1, of: list.length, text, group: g, label: ders });
+}));
+const BY_ID = {};
+DATA.sunum.concat(DATA.yazili).forEach((it, i) => { BY_ID[it.id] = it; it.src = SRC[i]; });
+
+function sourceLinks(it) {
+  const out = [];
+  if (!it.src) return out;
+  const [lang, title, query] = it.src;
+  if (lang) {
+    out.push({
+      site: lang === "tr" ? "Vikipedi" : "Wikipedia (İngilizce)",
+      title,
+      href: "https://" + lang + ".wikipedia.org/wiki/" + encodeURIComponent(title.replace(/ /g, "_"))
+    });
+  }
+  out.push({
+    site: "Britannica (İngilizce)",
+    title: query.charAt(0).toUpperCase() + query.slice(1),
+    href: "https://www.britannica.com/search?query=" + encodeURIComponent(query)
+  });
+  return out;
+}
+
+function renderSources(it) {
+  const box = document.getElementById("sources");
+  box.innerHTML = "";
+  if (!it) { box.hidden = true; return; }
+  const label = document.createElement("span");
+  label.className = "sources-label";
+  label.textContent = "Araştırma kaynakları";
+  const list = document.createElement("div");
+  list.className = "sources-list";
+  sourceLinks(it).forEach(s => {
+    const a = document.createElement("a");
+    a.className = "src";
+    a.href = s.href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    const site = document.createElement("span");
+    site.className = "src-site";
+    site.textContent = s.site;
+    const t = document.createElement("span");
+    t.className = "src-title";
+    t.textContent = s.title;
+    const ar = document.createElement("span");
+    ar.className = "src-arrow";
+    ar.setAttribute("aria-hidden", "true");
+    ar.textContent = "↗";
+    a.append(site, t, ar);
+    list.appendChild(a);
+  });
+  box.append(label, list);
+  box.hidden = false;
+}
+
+const KEY = "nifx-konu-v1";
+const state = { mode: "sunum", scope: "all", drawn: new Set(), history: [], norepeat: true, rolling: false };
+
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (!s) return;
+    (s.drawn || []).forEach(id => { if (BY_ID[id]) state.drawn.add(id); });
+    state.history = (s.history || []).filter(id => BY_ID[id]);
+    if (typeof s.norepeat === "boolean") state.norepeat = s.norepeat;
+  } catch (e) {}
+}
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ drawn: [...state.drawn], history: state.history, norepeat: state.norepeat }));
+  } catch (e) {}
+}
+
+const $ = id => document.getElementById(id);
+const els = {
+  chips: $("chips"), scopeLabel: $("scopeLabel"), remain: $("remain"),
+  metaLabel: $("metaLabel"), metaNum: $("metaNum"), topic: $("topic"), guide: $("guide"),
+  drawBtn: $("drawBtn"), norepeat: $("norepeat"), live: $("live"),
+  history: $("history"), histEmpty: $("histEmpty"), histCount: $("histCount"), clearBtn: $("clearBtn")
+};
+
+function groups() { return state.mode === "sunum" ? SUNUM : YAZILI; }
+function inScope() {
+  return DATA[state.mode].filter(it => state.scope === "all" || it.group === state.scope);
+}
+function pool() {
+  const items = inScope();
+  return state.norepeat ? items.filter(it => !state.drawn.has(it.id)) : items;
+}
+function rand(len) {
+  try {
+    const a = new Uint32Array(1);
+    crypto.getRandomValues(a);
+    return a[0] % len;
+  } catch (e) {
+    return Math.floor(Math.random() * len);
+  }
+}
+function pad(x) { return String(x).padStart(2, "0"); }
+
+function renderChips() {
+  els.scopeLabel.textContent = state.mode === "sunum" ? "Kategori" : "Ders";
+  els.chips.innerHTML = "";
+  const opts = [["all", state.mode === "sunum" ? "Hepsi" : "Tüm dersler"]]
+    .concat(groups().map(([name], i) => [i, name]));
+  opts.forEach(([val, name]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = name;
+    b.setAttribute("aria-pressed", String(val === state.scope));
+    b.addEventListener("click", () => {
+      if (state.rolling) return;
+      state.scope = val;
+      renderChips();
+      renderRemain();
+      showIdle();
+    });
+    els.chips.appendChild(b);
+  });
+}
+
+function renderRemain() {
+  const total = inScope().length;
+  if (state.norepeat) {
+    els.remain.textContent = "Kalan " + pool().length + " / " + total;
+  } else {
+    els.remain.textContent = total + " konu";
+  }
+}
+
+function scopeText() {
+  if (state.mode === "sunum") {
+    return state.scope === "all" ? "100 konu · 10 kategori" : SUNUM[state.scope][0] + " · 10 konu";
+  }
+  if (state.scope === "all") return "33 konu · 9 ders";
+  const [name, list] = YAZILI[state.scope];
+  return name + " · " + list.length + " konu";
+}
+
+function showIdle() {
+  renderSources(null);
+  els.topic.className = "topic idle";
+  els.metaNum.textContent = "";
+  const p = pool();
+  if (p.length === 0) {
+    els.metaLabel.textContent = scopeText();
+    els.topic.textContent = "Bu seçimdeki bütün konular çekildi.";
+    els.guide.innerHTML = "";
+    els.guide.textContent = "Çekilenler listesini temizle ya da başka bir " + (state.mode === "sunum" ? "kategori" : "ders") + " seç.";
+    return;
+  }
+  els.metaLabel.textContent = scopeText();
+  els.topic.textContent = "Konu çekmeye hazır.";
+  els.guide.innerHTML = "";
+  els.guide.textContent = state.mode === "sunum"
+    ? "2-3 dakika araştırma, 5-6 dakika sunum."
+    : "10. sınıf 1. dönem 1. yazılı konuları.";
+}
+
+function metaFor(it) {
+  if (it.id[0] === "s") return { label: it.label, num: "No. " + pad(it.num) + " / 100" };
+  const sub = YAZILI_SUB[it.label];
+  return { label: sub && sub !== it.label ? it.label + " · " + sub : it.label, num: it.num + " / " + it.of };
+}
+
+function showItem(it, final) {
+  const m = metaFor(it);
+  els.metaLabel.textContent = m.label;
+  els.metaNum.textContent = m.num;
+  els.topic.textContent = it.text;
+  if (!final) return;
+  els.topic.className = "topic";
+  void els.topic.offsetWidth;
+  els.topic.className = "topic settle";
+  renderSources(it);
+  els.guide.innerHTML = "";
+  if (it.id[0] === "s") {
+    const ol = document.createElement("ol");
+    ["Kısa bir tanım", "2-3 ilginç bilgi ya da istatistik", "Kendi görüşün", "Sınıfa bir soru"].forEach(t => {
+      const li = document.createElement("li");
+      li.textContent = t;
+      ol.appendChild(li);
+    });
+    els.guide.appendChild(ol);
+    if (it.text.trim().endsWith("?")) {
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = "Münazara için de uygun";
+      els.guide.appendChild(tag);
+    }
+  } else {
+    els.guide.textContent = "Kesin kapsam için ders öğretmenine danış.";
+  }
+}
+
+function renderHistory() {
+  els.history.innerHTML = "";
+  state.history.forEach(id => {
+    const it = BY_ID[id];
+    const li = document.createElement("li");
+    const num = document.createElement("span");
+    num.className = "h-num";
+    num.textContent = it.id[0] === "s" ? pad(it.num) : "Y";
+    const txt = document.createElement("span");
+    txt.className = "h-text";
+    txt.textContent = it.text;
+    const cat = document.createElement("span");
+    cat.className = "h-cat";
+    cat.textContent = it.label;
+    li.append(num, txt, cat);
+    els.history.appendChild(li);
+  });
+  els.histEmpty.hidden = state.history.length > 0;
+  els.histCount.textContent = state.history.length ? "(" + state.history.length + ")" : "";
+}
+
+const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function draw() {
+  if (state.rolling) return;
+  const p = pool();
+  if (p.length === 0) { showIdle(); return; }
+  const pick = p[rand(p.length)];
+  const finish = () => {
+    state.rolling = false;
+    els.drawBtn.disabled = false;
+    showItem(pick, true);
+    state.drawn.add(pick.id);
+    state.history.unshift(pick.id);
+    if (state.history.length > 200) state.history.length = 200;
+    save();
+    renderHistory();
+    renderRemain();
+    els.live.textContent = "Seçilen konu: " + pick.text;
+  };
+  if (reduced || p.length === 1) { finish(); return; }
+  state.rolling = true;
+  els.drawBtn.disabled = true;
+  els.topic.className = "topic rolling";
+  els.guide.innerHTML = "";
+  renderSources(null);
+  const delays = [45, 45, 50, 55, 60, 70, 80, 95, 115, 140, 170];
+  const all = inScope();
+  let i = 0;
+  const step = () => {
+    if (i >= delays.length) { finish(); return; }
+    showItem(all[rand(all.length)], false);
+    setTimeout(step, delays[i++]);
+  };
+  step();
+}
+
+document.querySelectorAll(".seg button").forEach(b => {
+  b.addEventListener("click", () => {
+    if (state.rolling || state.mode === b.dataset.mode) return;
+    state.mode = b.dataset.mode;
+    state.scope = "all";
+    document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    renderChips();
+    renderRemain();
+    showIdle();
+  });
+});
+
+els.drawBtn.addEventListener("click", draw);
+els.norepeat.addEventListener("change", () => {
+  state.norepeat = els.norepeat.checked;
+  save();
+  renderRemain();
+});
+els.clearBtn.addEventListener("click", () => {
+  if (state.rolling) return;
+  state.drawn.clear();
+  state.history = [];
+  save();
+  renderHistory();
+  renderRemain();
+  showIdle();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.code !== "Space" || e.repeat) return;
+  const t = e.target;
+  if (t && (t.closest("button, input, textarea, select, a, label"))) return;
+  e.preventDefault();
+  draw();
+});
+
+/* Fullscreen */
+const fsBtn = $("fsBtn");
+if (!document.documentElement.requestFullscreen) {
+  fsBtn.hidden = true;
+} else {
+  fsBtn.addEventListener("click", () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    } else {
+      document.documentElement.requestFullscreen().catch(() => { fsBtn.hidden = true; });
+    }
+  });
+  document.addEventListener("fullscreenchange", () => {
+    fsBtn.textContent = document.fullscreenElement ? "Tam ekrandan çık" : "Tam ekran";
+  });
+}
+
+/* Timer */
+const T = { total: 180, left: 180, running: false, end: 0, id: null };
+const tDisplay = $("timerDisplay"), tState = $("timerState"), tBar = $("timerBar");
+const tToggle = $("timerToggle"), tReset = $("timerReset");
+let audio = null;
+
+function fmt(s) {
+  s = Math.max(0, Math.ceil(s));
+  return Math.floor(s / 60) + ":" + pad(s % 60);
+}
+function renderTimer() {
+  tDisplay.textContent = fmt(T.left);
+  tBar.style.width = (100 * (1 - T.left / T.total)) + "%";
+  const done = T.left <= 0;
+  tDisplay.classList.toggle("done", done);
+  tState.classList.toggle("done", done);
+}
+function beep() {
+  try {
+    if (!audio) return;
+    [0, 0.35, 0.7].forEach(off => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = 880;
+      o.connect(g); g.connect(audio.destination);
+      const t0 = audio.currentTime + off;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.2, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.25);
+      o.start(t0); o.stop(t0 + 0.27);
+    });
+  } catch (e) {}
+}
+function tick() {
+  T.left = (T.end - Date.now()) / 1000;
+  if (T.left <= 0) {
+    T.left = 0;
+    stopTick();
+    T.running = false;
+    tState.textContent = "Süre doldu";
+    tToggle.disabled = true;
+    beep();
+  }
+  renderTimer();
+}
+function stopTick() { if (T.id) { clearInterval(T.id); T.id = null; } }
+function startTimer() {
+  T.end = Date.now() + T.left * 1000;
+  T.running = true;
+  stopTick();
+  T.id = setInterval(tick, 200);
+  tToggle.textContent = "Duraklat";
+  tToggle.disabled = false;
+  tReset.disabled = false;
+}
+document.querySelectorAll("[data-min]").forEach(b => {
+  b.addEventListener("click", () => {
+    try { if (!audio) audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+    const min = Number(b.dataset.min);
+    T.total = T.left = min * 60;
+    tState.textContent = min === 3 ? "Araştırma" : "Sunum";
+    startTimer();
+    renderTimer();
+  });
+});
+tToggle.addEventListener("click", () => {
+  if (T.running) {
+    tick();
+    stopTick();
+    T.running = false;
+    tToggle.textContent = "Devam et";
+  } else if (T.left > 0) {
+    startTimer();
+  }
+});
+tReset.addEventListener("click", () => {
+  stopTick();
+  T.running = false;
+  T.left = T.total;
+  tState.textContent = "Başlatılmadı";
+  tToggle.textContent = "Duraklat";
+  tToggle.disabled = true;
+  tReset.disabled = true;
+  renderTimer();
+});
+
+load();
+els.norepeat.checked = state.norepeat;
+renderChips();
+renderRemain();
+renderHistory();
+showIdle();
+renderTimer();
+</script>
+</body>
+</html>
