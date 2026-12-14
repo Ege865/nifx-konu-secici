@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect x="8" y="8" width="240" height="240" rx="44" fill="#0c0d0f"/>
+  <rect x="8.5" y="8.5" width="239" height="239" rx="43.5" fill="none" stroke="#2a2d33" stroke-width="1"/>
+  <text x="128" y="146" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="68" letter-spacing="2" fill="#ebe9e3">NİFX</text>
+  <rect x="88" y="176" width="80" height="6" rx="3" fill="#e2c46e"/>
+</svg>

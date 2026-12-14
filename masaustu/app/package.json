@@ -1,0 +1,7 @@
+{
+  "name": "nifx-konu-secici",
+  "productName": "NİFX Konu Seçici",
+  "version": "1.0.0",
+  "description": "NİFX etkinliği için rastgele sunum ve yazılı konusu seçici",
+  "main": "main.js"
+}
