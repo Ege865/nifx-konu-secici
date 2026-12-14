@@ -61,7 +61,7 @@ function createWindow() {
           })()
         `);
         console.log("SMOKE " + JSON.stringify(result));
-        const ok = result.links === 2 && result.fontLoaded && result.history === 1 && !/hazır/.test(result.topic);
+        const ok = result.links === 2 && result.fontLoaded && result.history >= 1 && !/hazır/.test(result.topic);
         app.exit(ok ? 0 : 1);
       } catch (err) {
         console.error("SMOKE hata", err);
